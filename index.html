@@ -1,0 +1,327 @@
+**فقط این کار را بکن:**
+
+1. پایین همین بلوک کد، دکمه‌ی **Copy** را بزن.
+2. در گوشی برگرد به صفحه‌ی گیت‌هاب، داخل کادر سفید ادیتور بزن و نگه دار، بعد **Paste** را انتخاب کن.
+3. صبر کن تا متن بریزد. بعد بگو تمام شد یا نه (هنوز روی Commit نزن).
+
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آرمینا | فروشگاه لباس زنانه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbf6f2;
+      --ink: #3a2e2a;
+      --muted: #8a7a74;
+      --rose: #b9787f;
+      --rose-dark: #9a5c64;
+      --cream: #f3e7de;
+      --card: #fffdfb;
+      --line: #eaded6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 6vw;
+      border-bottom: 1px solid var(--line);
+      background: rgba(251, 246, 242, .92);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .logo { font-weight: 700; font-size: 1.35rem; letter-spacing: .5px; }
+    .logo span { color: var(--rose); }
+    nav { display: flex; gap: 22px; font-size: .95rem; color: var(--muted); }
+    nav a:hover { color: var(--rose-dark); }
+    .cart {
+      font-size: .9rem;
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 40px;
+      align-items: center;
+      padding: 60px 6vw 50px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .hero h1 em { color: var(--rose); font-style: normal; }
+    .hero p {
+      color: var(--muted);
+      margin: 18px 0 28px;
+      max-width: 46ch;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--rose);
+      color: #fff;
+      padding: 12px 30px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: background .2s;
+    }
+    .btn:hover { background: var(--rose-dark); }
+    .hero-art {
+      aspect-ratio: 4/5;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 30% 20%, #f3c9c4, transparent 55%),
+        radial-gradient(circle at 80% 75%, #e7b8a5, transparent 50%),
+        linear-gradient(160deg, #f7e6dd, #e9cfc8);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 50px -28px rgba(120, 80, 75, .55);
+    }
+    .hero-art::after {
+      content: 'آرمینا';
+      position: absolute;
+      inset-inline-start: 26px;
+      bottom: 18px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: rgba(255,255,255,.75);
+    }
+    .hero-art .dress {
+      position: absolute;
+      inset: 12% 18% 8%;
+      background: linear-gradient(170deg, #fff 0%, #f6d9d2 60%, #e9b6ab 100%);
+      clip-path: polygon(36% 0, 64% 0, 72% 18%, 96% 100%, 4% 100%, 28% 18%);
+      opacity: .85;
+    }
+
+    section { padding: 46px 6vw; max-width: 1200px; margin: 0 auto; }
+    .section-head { text-align: center; margin-bottom: 32px; }
+    .section-head h2 { font-size: 1.6rem; font-weight: 700; }
+    .section-head p { color: var(--muted); font-size: .95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -24px rgba(120, 80, 75, .5);
+    }
+    .thumb {
+      aspect-ratio: 1/1.15;
+      position: relative;
+      display: grid;
+      place-items: end center;
+    }
+    .thumb i {
+      display: block;
+      width: 58%;
+      height: 82%;
+      background: linear-gradient(170deg, #fff 0%, #f4d6cf 55%, #e5b0a5 100%);
+      clip-path: polygon(38% 0, 62% 0, 70% 16%, 94% 100%, 6% 100%, 30% 16%);
+      opacity: .9;
+    }
+    .t1 { background: linear-gradient(150deg, #fbe9e4, #f2cfc8); }
+    .t2 { background: linear-gradient(150deg, #f5ead9, #e6d2b8); }
+    .t3 { background: linear-gradient(150deg, #f4e3ea, #dfc3d4); }
+    .t4 { background: linear-gradient(150deg, #e9eef0, #c9d6dc); }
+    .t5 { background: linear-gradient(150deg, #f7efe2, #e9d4c2); }
+    .t6 { background: linear-gradient(150deg, #f9e4dc, #e8b3a4); }
+    .card-body { padding: 14px 16px 18px; }
+    .card-body h3 { font-size: 1rem; font-weight: 600; }
+    .price {
+      color: var(--rose-dark);
+      font-weight: 600;
+      font-size: .95rem;
+      margin-top: 4px;
+    }
+    .card-body .btn {
+      margin-top: 12px;
+      padding: 8px 18px;
+      font-size: .85rem;
+      width: 100%;
+    }
+
+    .about {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 10px;
+    }
+    .perk {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .perk h4 { font-size: 1rem; margin-bottom: 6px; color: var(--rose-dark); }
+    .perk p { font-size: .9rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 6vw;
+      text-align: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    footer strong { color: var(--ink); }
+
+    @media (max-width: 760px) {
+      nav { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+      .hero-art { max-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">آرمیـ<span>نا</span></div>
+  <nav>
+    <a href="#products">محصولات</a>
+    <a href="#about">درباره ما</a>
+    <a href="#contact">تماس</a>
+  </nav>
+  <div class="cart">سبد خرید: <b id="cart-count">۰</b></div>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>لباس زنانه، <em>با حس خوب</em> و طراحی امروزی</h1>
+    <p>مجموعه‌ای از مانتو، شومیز، پیراهن و شال با پارچه‌های نرم و دوخت تمیز. برای هر روز، برای هر لحظه.</p>
+    <a href="#products" class="btn">دیدن محصولات</a>
+  </div>
+  <div class="hero-art"><div class="dress"></div></div>
+</div>
+
+<section id="products">
+  <div class="section-head">
+    <h2>محصولات</h2>
+    <p>نمونه‌های تازه‌ی فصل</p>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <div class="thumb t1"><i></i></div>
+      <div class="card-body">
+        <h3>مانتو کتان کوتاه</h3>
+        <div class="price">۱٫۲۸۰٫۰۰۰ تومان</div>
+        <button class="btn add">افزودن به سبد</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="thumb t2"><i></i></div>
+      <div class="card-body">
+        <h3>شومیز ابریشمی</h3>
+        <div class="price">۸۹۰٫۰۰۰ تومان</div>
+        <button class="btn add">افزودن به سبد</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="thumb t3"><i></i></div>
+      <div class="card-body">
+        <h3>پیراهن بلند تابستانی</h3>
+        <div class="price">۱٫۴۵۰٫۰۰۰ تومان</div>
+        <button class="btn add">افزودن به سبد</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="thumb t4"><i></i></div>
+      <div class="card-body">
+        <h3>شال نخی رنگین</h3>
+        <div class="price">۳۲۰٫۰۰۰ تومان</div>
+        <button class="btn add">افزودن به سبد</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="thumb t5"><i></i></div>
+      <div class="card-body">
+        <h3>کت بلند پاییزی</h3>
+        <div class="price">۱٫۹۵۰٫۰۰۰ تومان</div>
+        <button class="btn add">افزودن به سبد</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="thumb t6"><i></i></div>
+      <div class="card-body">
+        <h3>مانتو مجلسی</h3>
+        <div class="price">۲٫۱۰۰٫۰۰۰ تومان</div>
+        <button class="btn add">افزودن به سبد</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-head">
+    <h2>چرا آرمینا؟</h2>
+  </div>
+  <div class="about">
+    <div class="perk">
+      <h4>پارچه‌ی نرم و باکیفیت</h4>
+      <p>همه‌ی لباس‌ها با پارچه‌هایی انتخاب می‌شوند که روی پوست راحت باشند.</p>
+    </div>
+    <div class="perk">
+      <h4>ارسال سریع</h4>
+      <p>سفارش‌ها در کوتاه‌ترین زمان به دستت می‌رسند.</p>
+    </div>
+    <div class="perk">
+      <h4>پیگیری تا تحویل</h4>
+      <p>تا لحظه‌ی رسیدن سفارش، کنارت هستیم.</p>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <p><strong>آرمینا</strong> | فروشگاه لباس زنانه</p>
+  <p>برای سفارش و پرسش، پیام بدهید.</p>
+</footer>
+
+<script>
+  var count = 0;
+  var el = document.getElementById('cart-count');
+  document.querySelectorAll('.add').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      count++;
+      el.textContent = count.toLocaleString('fa-IR');
+      btn.textContent = 'به سبد اضافه شد';
+      setTimeout(function () { btn.textContent = 'افزودن به سبد'; }, 1200);
+    });
+  });
+</script>
+</body>
+</html>
+```
