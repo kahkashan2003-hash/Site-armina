@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -8,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       --bg: #fbf6f2;
@@ -18,40 +18,117 @@
       --cream: #f3e7de;
       --card: #fffdfb;
       --line: #eaded6;
+      --wa: #25d366;
+      --error: #b02a1f;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Vazirmatn', Tahoma, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.8;
+      overflow-x: hidden;
     }
+    body.no-scroll { overflow: hidden; }
     a { color: inherit; text-decoration: none; }
+    button, input, textarea { font-family: inherit; }
+    svg { max-width: 100%; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--rose-dark);
+      outline-offset: 2px;
+    }
 
-    header {
-      display: flex;
+    /* ---------- Header ---------- */
+    .site-header {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      grid-template-areas: "logo nav clock cart";
       align-items: center;
-      justify-content: space-between;
-      padding: 18px 6vw;
+      gap: 18px;
+      padding: 14px 5vw;
       border-bottom: 1px solid var(--line);
       background: rgba(251, 246, 242, .92);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 40;
       backdrop-filter: blur(8px);
     }
-    .logo { font-weight: 700; font-size: 1.35rem; letter-spacing: .5px; }
+    .logo {
+      grid-area: logo;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
     .logo span { color: var(--rose); }
-    nav { display: flex; gap: 22px; font-size: .95rem; color: var(--muted); }
-    nav a:hover { color: var(--rose-dark); }
-    .cart {
-      font-size: .9rem;
+    .main-nav {
+      grid-area: nav;
+      display: flex;
+      gap: 24px;
+      font-size: .95rem;
+      color: var(--muted);
+      justify-self: center;
+      white-space: nowrap;
+    }
+    .main-nav a:hover { color: var(--rose-dark); }
+
+    .clock {
+      grid-area: clock;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: .84rem;
+      color: var(--ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+    }
+    .clock-sep { color: var(--rose); }
+    .clock-time { color: var(--rose-dark); font-weight: 600; }
+
+    .cart-btn {
+      grid-area: cart;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       border: 1px solid var(--line);
       background: var(--card);
-      padding: 6px 14px;
+      color: var(--ink);
+      padding: 7px 14px;
       border-radius: 999px;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: border-color .2s, color .2s;
+    }
+    .cart-btn:hover { border-color: var(--rose); color: var(--rose-dark); }
+    .cart-btn svg { flex: none; }
+    .cart-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--rose);
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .cart-btn.has-items .cart-count { background: var(--rose-dark); }
+    .cart-btn.bump { animation: bump .3s ease; }
+    @keyframes bump {
+      50% { transform: scale(1.08); }
     }
 
+    /* ---------- Hero ---------- */
     .hero {
       display: grid;
       grid-template-columns: 1.1fr .9fr;
@@ -83,9 +160,19 @@
       cursor: pointer;
       font-family: inherit;
       font-size: 1rem;
-      transition: background .2s;
+      text-align: center;
+      transition: background .2s, color .2s;
     }
     .btn:hover { background: var(--rose-dark); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--rose-dark);
+      border: 1px solid var(--rose);
+    }
+    .btn-ghost:hover { background: var(--rose); color: #fff; }
+    .btn-block { width: 100%; }
+
     .hero-art {
       aspect-ratio: 4/5;
       border-radius: 26px;
@@ -114,7 +201,9 @@
       opacity: .85;
     }
 
+    /* ---------- Sections & products ---------- */
     section { padding: 46px 6vw; max-width: 1200px; margin: 0 auto; }
+    #products, #checkout, #about, #contact, #invoice-section { scroll-margin-top: 84px; }
     .section-head { text-align: center; margin-bottom: 32px; }
     .section-head h2 { font-size: 1.6rem; font-weight: 700; }
     .section-head p { color: var(--muted); font-size: .95rem; }
@@ -169,7 +258,262 @@
       font-size: .85rem;
       width: 100%;
     }
+    .card-body .btn.added { background: var(--rose-dark); }
 
+    /* ---------- Checkout & form ---------- */
+    .order-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+    }
+    .fields { display: grid; gap: 14px; align-content: start; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 5px; align-content: start; }
+    .field label, .map-label {
+      font-size: .86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: .92rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input::placeholder, .field textarea::placeholder { color: #b5a7a1; }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(185, 120, 127, .18);
+    }
+    .field input.invalid, .field textarea.invalid {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(176, 42, 31, .12);
+    }
+    .field textarea { resize: vertical; min-height: 84px; }
+    .error { color: var(--error); font-size: .78rem; line-height: 1.5; }
+    .error:empty { display: none; }
+    .form-msg { color: var(--error); font-size: .86rem; font-weight: 600; }
+    .form-msg:empty { display: none; }
+
+    .map-field { display: grid; gap: 10px; align-content: start; }
+    .map-box {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #eee;
+    }
+    #map { height: 320px; width: 100%; direction: ltr; }
+    .map-hint { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+    .loc-text { font-size: .84rem; color: var(--muted); }
+    .loc-text.set { color: var(--rose-dark); font-weight: 600; }
+    .map-fallback {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .map-pin span {
+      display: block;
+      width: 28px;
+      height: 28px;
+      margin: 4px auto 0;
+      background: var(--rose);
+      border: 3px solid #fff;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      position: relative;
+      box-shadow: 0 6px 14px -4px rgba(120, 80, 75, .7);
+    }
+    .map-pin span::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    /* ---------- Invoice ---------- */
+    .invoice {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px;
+    }
+    .invoice-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 2px dashed var(--line);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+    .invoice-head h2 { font-size: 1.35rem; color: var(--rose-dark); }
+    .invoice-head .store { color: var(--muted); font-size: .84rem; }
+    .invoice-meta { font-size: .82rem; color: var(--muted); text-align: left; line-height: 2; }
+    .invoice-meta b { color: var(--ink); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .invoice-table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; }
+    .invoice-table th, .invoice-table td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: center;
+      font-size: .86rem;
+    }
+    .invoice-table th { background: var(--cream); font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .invoice-table th:nth-child(2), .invoice-table td:nth-child(2) { text-align: right; }
+    .invoice-table td:nth-child(4), .invoice-table td:nth-child(5) { white-space: nowrap; }
+    .invoice-table tfoot td { font-weight: 700; background: var(--cream); }
+    .invoice-info { display: grid; gap: 8px; font-size: .88rem; margin-bottom: 14px; }
+    .invoice-info strong { color: var(--ink); }
+    .invoice-info a { color: var(--rose-dark); text-decoration: underline; }
+    .invoice-note { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+    .invoice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      justify-content: center;
+    }
+
+    /* ---------- Cart drawer ---------- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(40, 26, 24, .45);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s, visibility .25s;
+      z-index: 50;
+    }
+    .overlay.show { opacity: 1; visibility: visible; }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(400px, 100%);
+      background: var(--card);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-105%);
+      visibility: hidden;
+      transition: transform .28s ease, visibility .28s ease;
+      box-shadow: 20px 0 50px -30px rgba(60, 35, 30, .5);
+    }
+    .cart-drawer.open { transform: translateX(0); visibility: visible; }
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cart-head h2 { font-size: 1.05rem; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { border-color: var(--rose); color: var(--rose-dark); }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .cart-empty { text-align: center; color: var(--muted); padding: 28px 8px; display: grid; gap: 14px; justify-items: center; }
+    .cart-item { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; background: #fff; }
+    .cart-item-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .cart-item-name { font-weight: 600; font-size: .9rem; }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--error);
+      font-size: .78rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .remove-btn:hover { text-decoration: underline; }
+    .cart-item-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .qty-btn:hover { background: var(--cream); color: var(--rose-dark); }
+    .qty-num { min-width: 26px; text-align: center; font-size: .88rem; font-weight: 600; }
+    .cart-item-total { font-size: .88rem; font-weight: 600; color: var(--rose-dark); }
+    .cart-foot {
+      border-top: 1px solid var(--line);
+      padding: 14px 18px 18px;
+      display: grid;
+      gap: 12px;
+      background: var(--card);
+    }
+    .cart-total-row { display: flex; justify-content: space-between; align-items: center; }
+    .cart-total-row b { color: var(--rose-dark); font-size: 1.02rem; }
+    .cart-foot .btn { width: 100%; }
+
+    /* ---------- WhatsApp float ---------- */
+    .wa-float {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--wa);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: .88rem;
+      box-shadow: 0 12px 28px -12px rgba(37, 211, 102, .85);
+      transition: transform .2s, background .2s;
+    }
+    .wa-float:hover { transform: translateY(-2px); background: #1eb557; }
+    .wa-float svg { flex: none; }
+
+    /* ---------- About & footer ---------- */
     .about {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -191,26 +535,130 @@
       text-align: center;
       color: var(--muted);
       font-size: .9rem;
+      scroll-margin-top: 84px;
     }
     footer strong { color: var(--ink); }
+    footer .footer-wa { color: var(--rose-dark); font-weight: 600; white-space: nowrap; }
+    footer .footer-wa:hover { text-decoration: underline; }
 
-    @media (max-width: 760px) {
-      
-      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .site-header {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+          "logo clock cart"
+          "nav nav nav";
+        gap: 8px 10px;
+        padding: 10px 4vw;
+      }
+      .main-nav {
+        justify-self: stretch;
+        justify-content: center;
+        gap: 18px;
+        font-size: .86rem;
+        padding-top: 6px;
+        border-top: 1px solid var(--line);
+      }
+      .clock { justify-self: center; }
+      .logo { font-size: 1.18rem; }
+      .cart-label { display: none; }
+      .cart-btn { padding: 7px 9px; gap: 6px; }
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 34px 5vw 36px;
+      }
+      .hero p { margin: 12px 0 22px; }
       .hero-art { max-height: 340px; }
+      .order-form { grid-template-columns: 1fr; padding: 18px; gap: 18px; }
+      #map { height: 280px; }
+    }
+
+    @media (max-width: 640px) {
+      section { padding: 32px 5vw; }
+      .section-head { margin-bottom: 20px; }
+      .section-head h2 { font-size: 1.3rem; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .card { border-radius: 16px; }
+      .card-body { padding: 10px 10px 12px; }
+      .card-body h3 { font-size: .86rem; line-height: 1.6; }
+      .price { font-size: .8rem; }
+      .card-body .btn { padding: 7px 8px; font-size: .76rem; margin-top: 8px; }
+      .about { grid-template-columns: 1fr; }
+      .invoice { padding: 16px; border-radius: 18px; }
+      .invoice-head { flex-direction: column; gap: 8px; }
+      .invoice-meta { text-align: start; }
+      .invoice-table th, .invoice-table td { padding: 6px 5px; font-size: .76rem; }
+      .invoice .col-unit { display: none; }
+      .invoice-info { font-size: .82rem; }
+      .wa-float {
+        padding: 12px;
+        width: 48px;
+        height: 48px;
+        justify-content: center;
+        left: 12px;
+        bottom: 12px;
+      }
+      .wa-float span { display: none; }
+      footer { padding-bottom: 82px; }
+    }
+
+    @media (max-width: 620px) {
+      .clock { font-size: .72rem; padding: 5px 10px; gap: 4px; }
+      .clock-weekday, .clock-year { display: none; }
+    }
+
+    @media (max-width: 380px) {
+      .form-row { grid-template-columns: 1fr; }
+      .main-nav { gap: 13px; font-size: .82rem; }
+    }
+
+    /* ---------- Print: invoice only ---------- */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .site-header, .hero, #products, #checkout, #about, footer,
+      .wa-float, .overlay, .cart-drawer, .no-print { display: none !important; }
+      section { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      #invoice-section { display: block !important; }
+      #invoice-section[hidden] { display: none !important; }
+      .invoice { border: 1px solid #bbb !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
+      .table-wrap { overflow: visible !important; }
+      .invoice .col-unit { display: table-cell !important; }
+      .invoice-table th, .invoice-table td { border-color: #999 !important; font-size: 10pt !important; }
+      .invoice-table th, .invoice-table tfoot td { background: #f2f2f2 !important; }
+      .invoice-meta, .invoice-note, .invoice-head .store { color: #333 !important; }
+      .invoice-info { font-size: 11pt !important; }
+      .invoice-info a { color: #000 !important; text-decoration: none !important; }
     }
   </style>
 </head>
 <body>
 
-<header>
+<header class="site-header">
   <div class="logo">آرمیـ<span>نا</span></div>
-  <nav>
+  <nav class="main-nav">
     <a href="#products">محصولات</a>
+    <a href="#checkout">ثبت سفارش</a>
     <a href="#about">درباره ما</a>
     <a href="#contact">تماس</a>
   </nav>
-  <div class="cart">سبد خرید: <b id="cart-count">۰</b></div>
+  <div class="clock" id="clock" aria-label="تاریخ و ساعت زنده">
+    <span class="clock-weekday" id="clock-weekday"></span>
+    <span id="clock-day"></span>
+    <span class="clock-year" id="clock-year"></span>
+    <span class="clock-sep" aria-hidden="true">•</span>
+    <span class="clock-time" id="clock-time"></span>
+  </div>
+  <button type="button" class="cart-btn" id="cart-btn" aria-label="سبد خرید" aria-controls="cart-drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 8h12l1 12H5L6 8Z"/>
+      <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+    </svg>
+    <span class="cart-label">سبد خرید</span>
+    <b class="cart-count" id="cart-count">۰</b>
+  </button>
 </header>
 
 <div class="hero">
@@ -219,7 +667,7 @@
     <p>مجموعه‌ای از مانتو، شومیز، پیراهن و شال با پارچه‌های نرم و دوخت تمیز. برای هر روز، برای هر لحظه.</p>
     <a href="#products" class="btn">دیدن محصولات</a>
   </div>
-  <div class="hero-art"><div class="dress"></div></div>
+  <div class="hero-art" aria-hidden="true"><div class="dress"></div></div>
 </div>
 
 <section id="products">
@@ -233,7 +681,7 @@
       <div class="card-body">
         <h3>مانتو کتان کوتاه</h3>
         <div class="price">۱٫۲۸۰٫۰۰۰ تومان</div>
-        <button class="btn add">افزودن به سبد</button>
+        <button class="btn add" data-id="p1" data-name="مانتو کتان کوتاه" data-price="1280000">افزودن به سبد</button>
       </div>
     </article>
     <article class="card">
@@ -241,7 +689,7 @@
       <div class="card-body">
         <h3>شومیز ابریشمی</h3>
         <div class="price">۸۹۰٫۰۰۰ تومان</div>
-        <button class="btn add">افزودن به سبد</button>
+        <button class="btn add" data-id="p2" data-name="شومیز ابریشمی" data-price="890000">افزودن به سبد</button>
       </div>
     </article>
     <article class="card">
@@ -249,7 +697,7 @@
       <div class="card-body">
         <h3>پیراهن بلند تابستانی</h3>
         <div class="price">۱٫۴۵۰٫۰۰۰ تومان</div>
-        <button class="btn add">افزودن به سبد</button>
+        <button class="btn add" data-id="p3" data-name="پیراهن بلند تابستانی" data-price="1450000">افزودن به سبد</button>
       </div>
     </article>
     <article class="card">
@@ -257,7 +705,7 @@
       <div class="card-body">
         <h3>شال نخی رنگین</h3>
         <div class="price">۳۲۰٫۰۰۰ تومان</div>
-        <button class="btn add">افزودن به سبد</button>
+        <button class="btn add" data-id="p4" data-name="شال نخی رنگین" data-price="320000">افزودن به سبد</button>
       </div>
     </article>
     <article class="card">
@@ -265,7 +713,7 @@
       <div class="card-body">
         <h3>کت بلند پاییزی</h3>
         <div class="price">۱٫۹۵۰٫۰۰۰ تومان</div>
-        <button class="btn add">افزودن به سبد</button>
+        <button class="btn add" data-id="p5" data-name="کت بلند پاییزی" data-price="1950000">افزودن به سبد</button>
       </div>
     </article>
     <article class="card">
@@ -273,9 +721,61 @@
       <div class="card-body">
         <h3>مانتو مجلسی</h3>
         <div class="price">۲٫۱۰۰٫۰۰۰ تومان</div>
-        <button class="btn add">افزودن به سبد</button>
+        <button class="btn add" data-id="p6" data-name="مانتو مجلسی" data-price="2100000">افزودن به سبد</button>
       </div>
     </article>
+  </div>
+</section>
+
+<section id="checkout">
+  <div class="section-head">
+    <h2>ثبت سفارش و فاکتور</h2>
+    <p id="checkout-summary">برای صدور فاکتور، ابتدا کالاهایتان را از بخش محصولات به سبد اضافه کنید.</p>
+  </div>
+  <form id="order-form" class="order-form" novalidate>
+    <div class="fields">
+      <div class="form-row">
+        <div class="field">
+          <label for="first-name">نام</label>
+          <input type="text" id="first-name" name="first-name" autocomplete="given-name" placeholder="مثلاً مریم" required>
+          <span class="error" id="err-first-name" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="last-name">نام خانوادگی</label>
+          <input type="text" id="last-name" name="last-name" autocomplete="family-name" placeholder="مثلاً رضایی" required>
+          <span class="error" id="err-last-name" role="alert"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mobile">شماره موبایل</label>
+        <input type="tel" id="mobile" name="mobile" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required>
+        <span class="error" id="err-mobile" role="alert"></span>
+      </div>
+      <div class="field">
+        <label for="address">آدرس کامل</label>
+        <textarea id="address" name="address" rows="3" autocomplete="street-address" placeholder="شهر، خیابان، کوچه، پلاک و واحد" required></textarea>
+        <span class="error" id="err-address" role="alert"></span>
+      </div>
+      <p class="form-msg" id="form-msg" role="alert"></p>
+      <button type="submit" class="btn btn-block">صدور فاکتور</button>
+    </div>
+    <div class="map-field">
+      <span class="map-label">انتخاب محل تحویل روی نقشه</span>
+      <div class="map-box">
+        <div id="map" aria-label="نقشه برای انتخاب محل تحویل"></div>
+      </div>
+      <p class="map-hint">روی نقشه کلیک کنید تا موقعیت تحویل مشخص شود. نشانگر را می‌توانید جابه‌جا کنید.</p>
+      <p class="loc-text" id="loc-text">هنوز موقعیتی انتخاب نشده است.</p>
+      <span class="error" id="err-location" role="alert"></span>
+    </div>
+  </form>
+</section>
+
+<section id="invoice-section" hidden aria-live="polite">
+  <div class="invoice" id="invoice"></div>
+  <div class="invoice-actions no-print">
+    <button type="button" class="btn" id="print-invoice">چاپ فاکتور</button>
+    <button type="button" class="btn btn-ghost" id="edit-order">ویرایش اطلاعات</button>
   </div>
 </section>
 
@@ -301,20 +801,427 @@
 
 <footer id="contact">
   <p><strong>آرمینا</strong> | فروشگاه لباس زنانه</p>
-  <p>برای سفارش و پرسش، پیام بدهید.</p>
+  <p>برای سفارش و پرسش، پیام بدهید: <a class="footer-wa wa-link" href="https://wa.me/989388328006" target="_blank" rel="noopener">واتساپ ۰۹۳۸۸۳۲۸۰۰۶</a></p>
 </footer>
 
+<a class="wa-float wa-link" href="https://wa.me/989388328006" target="_blank" rel="noopener" aria-label="تماس با واتساپ ۰۹۳۸۸۳۲۸۰۰۶">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+  </svg>
+  <span>واتساپ</span>
+</a>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="سبد خرید" aria-hidden="true">
+  <div class="cart-head">
+    <h2>سبد خرید</h2>
+    <button type="button" class="icon-btn" id="close-cart" aria-label="بستن سبد خرید">×</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-foot">
+    <div class="cart-total-row">
+      <span>جمع کل:</span>
+      <b id="cart-total">۰ تومان</b>
+    </div>
+    <button type="button" class="btn" id="go-checkout">ادامه و ثبت سفارش</button>
+  </div>
+</aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  var count = 0;
-  var el = document.getElementById('cart-count');
-  document.querySelectorAll('.add').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      count++;
-      el.textContent = count.toLocaleString('fa-IR');
-      btn.textContent = 'به سبد اضافه شد';
-      setTimeout(function () { btn.textContent = 'افزودن به سبد'; }, 1200);
+(function () {
+  'use strict';
+
+  /* ---------- Helpers ---------- */
+  var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+  function faNum(n) { return Number(n).toLocaleString('fa-IR'); }
+  function formatPrice(n) { return faNum(n) + ' تومان'; }
+
+  function toEnDigits(s) {
+    return String(s)
+      .replace(/[۰-۹]/g, function (d) { return FA_DIGITS.indexOf(d); })
+      .replace(/[٠-٩]/g, function (d) { return AR_DIGITS.indexOf(d); });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  /* ---------- Live clock & Persian date ---------- */
+  var weekdayFmt = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' });
+  var dayMonthFmt = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
+  var yearFmt = new Intl.DateTimeFormat('fa-IR', { year: 'numeric' });
+  var timeFmt = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+
+  var weekdayEl = document.getElementById('clock-weekday');
+  var dayEl = document.getElementById('clock-day');
+  var yearEl = document.getElementById('clock-year');
+  var timeEl = document.getElementById('clock-time');
+
+  function tick() {
+    var now = new Date();
+    weekdayEl.textContent = weekdayFmt.format(now);
+    dayEl.textContent = dayMonthFmt.format(now);
+    yearEl.textContent = yearFmt.format(now);
+    timeEl.textContent = timeFmt.format(now);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- WhatsApp links ---------- */
+  var waText = 'سلام، از سایت آرمینا پیام می‌دهم. برای سفارش راهنمایی می‌خواهم.';
+  document.querySelectorAll('.wa-link').forEach(function (a) {
+    a.href = 'https://wa.me/989388328006?text=' + encodeURIComponent(waText);
   });
+
+  /* ---------- Cart state ---------- */
+  var STORAGE_KEY = 'armina-cart-v1';
+  var cart = [];
+  try { cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { cart = []; }
+  if (!Array.isArray(cart)) cart = [];
+  cart = cart.filter(function (it) {
+    return it && it.id && it.name && typeof it.price === 'number' && it.qty > 0;
+  });
+
+  var cartBtn = document.getElementById('cart-btn');
+  var cartCount = document.getElementById('cart-count');
+  var drawer = document.getElementById('cart-drawer');
+  var overlay = document.getElementById('overlay');
+  var closeCartBtn = document.getElementById('close-cart');
+  var cartItemsEl = document.getElementById('cart-items');
+  var cartTotalEl = document.getElementById('cart-total');
+  var checkoutBtn = document.getElementById('go-checkout');
+  var checkoutSummary = document.getElementById('checkout-summary');
+  var invoiceSection = document.getElementById('invoice-section');
+  var invoiceEl = document.getElementById('invoice');
+
+  function saveCart() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function cartQty() {
+    return cart.reduce(function (s, it) { return s + it.qty; }, 0);
+  }
+  function cartTotal() {
+    return cart.reduce(function (s, it) { return s + it.qty * it.price; }, 0);
+  }
+  function invalidateInvoice() {
+    if (!invoiceSection.hidden) invoiceSection.hidden = true;
+  }
+
+  function renderCart() {
+    var qty = cartQty();
+    cartCount.textContent = faNum(qty);
+    cartBtn.classList.toggle('has-items', qty > 0);
+
+    if (!cart.length) {
+      cartItemsEl.innerHTML =
+        '<div class="cart-empty">' +
+          '<p>سبد خرید شما خالی است.</p>' +
+          '<a href="#products" class="btn btn-ghost" id="cart-empty-link">دیدن محصولات</a>' +
+        '</div>';
+      checkoutBtn.disabled = true;
+      checkoutSummary.textContent = 'سبد خریدتان خالی است؛ اول از بخش محصولات کالا انتخاب کنید.';
+    } else {
+      cartItemsEl.innerHTML = cart.map(function (it) {
+        return '<div class="cart-item">' +
+          '<div class="cart-item-top">' +
+            '<span class="cart-item-name">' + esc(it.name) + '</span>' +
+            '<button type="button" class="remove-btn" data-act="remove" data-id="' + esc(it.id) + '" aria-label="حذف ' + esc(it.name) + '">حذف</button>' +
+          '</div>' +
+          '<div class="cart-item-bottom">' +
+            '<div class="qty">' +
+              '<button type="button" class="qty-btn" data-act="dec" data-id="' + esc(it.id) + '" aria-label="کم کردن تعداد">−</button>' +
+              '<span class="qty-num">' + faNum(it.qty) + '</span>' +
+              '<button type="button" class="qty-btn" data-act="inc" data-id="' + esc(it.id) + '" aria-label="زیاد کردن تعداد">+</button>' +
+            '</div>' +
+            '<span class="cart-item-total">' + formatPrice(it.price * it.qty) + '</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      checkoutBtn.disabled = false;
+      checkoutSummary.textContent = faNum(qty) + ' قلم کالا در سبد — جمع کل: ' + formatPrice(cartTotal());
+    }
+
+    cartTotalEl.textContent = formatPrice(cartTotal());
+    saveCart();
+  }
+
+  function openCart() {
+    drawer.classList.add('open');
+    overlay.classList.add('show');
+    drawer.setAttribute('aria-hidden', 'false');
+    cartBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+    if (closeCartBtn) closeCartBtn.focus();
+  }
+  function closeCart() {
+    if (!drawer.classList.contains('open')) return;
+    drawer.classList.remove('open');
+    overlay.classList.remove('show');
+    drawer.setAttribute('aria-hidden', 'true');
+    cartBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
+  }
+
+  cartBtn.addEventListener('click', openCart);
+  closeCartBtn.addEventListener('click', function () {
+    closeCart();
+    cartBtn.focus();
+  });
+  overlay.addEventListener('click', closeCart);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeCart();
+  });
+
+  cartItemsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) {
+      if (e.target.closest('#cart-empty-link')) closeCart();
+      return;
+    }
+    var id = btn.getAttribute('data-id');
+    var act = btn.getAttribute('data-act');
+    var item = cart.find(function (it) { return it.id === id; });
+    if (!item) return;
+
+    if (act === 'inc') item.qty += 1;
+    else if (act === 'dec') {
+      item.qty -= 1;
+      if (item.qty <= 0) cart = cart.filter(function (it) { return it.id !== id; });
+    } else if (act === 'remove') {
+      cart = cart.filter(function (it) { return it.id !== id; });
+    }
+    invalidateInvoice();
+    renderCart();
+  });
+
+  function addProduct(btn) {
+    var id = btn.getAttribute('data-id');
+    var name = btn.getAttribute('data-name');
+    var price = Number(btn.getAttribute('data-price'));
+    if (!id || !name || !(price > 0)) return;
+
+    var existing = cart.find(function (it) { return it.id === id; });
+    if (existing) existing.qty += 1;
+    else cart.push({ id: id, name: name, price: price, qty: 1 });
+
+    invalidateInvoice();
+    renderCart();
+
+    btn.textContent = 'به سبد اضافه شد ✓';
+    btn.classList.add('added');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () {
+      btn.textContent = 'افزودن به سبد';
+      btn.classList.remove('added');
+    }, 1200);
+
+    cartBtn.classList.remove('bump');
+    void cartBtn.offsetWidth;
+    cartBtn.classList.add('bump');
+  }
+
+  document.querySelectorAll('.add').forEach(function (btn) {
+    btn.addEventListener('click', function () { addProduct(btn); });
+  });
+
+  checkoutBtn.addEventListener('click', function () {
+    if (!cart.length) return;
+    closeCart();
+    document.getElementById('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------- Map (Leaflet + OpenStreetMap) ---------- */
+  var selected = null;
+  var map = null;
+  var marker = null;
+  var mapEl = document.getElementById('map');
+  var locText = document.getElementById('loc-text');
+
+  function setLocation(latlng) {
+    selected = {
+      lat: Number(latlng.lat.toFixed(6)),
+      lng: Number(latlng.lng.toFixed(6))
+    };
+    if (!marker && map && window.L) {
+      marker = L.marker([selected.lat, selected.lng], { draggable: true, icon: makePin() }).addTo(map);
+      marker.on('dragend', function () { setLocation(marker.getLatLng()); });
+    } else if (marker) {
+      marker.setLatLng([selected.lat, selected.lng]);
+    }
+    locText.textContent = 'موقعیت انتخاب‌شده: ' + selected.lat.toFixed(5) + ' ، ' + selected.lng.toFixed(5);
+    locText.classList.add('set');
+    document.getElementById('err-location').textContent = '';
+  }
+
+  function makePin() {
+    return L.divIcon({
+      className: 'map-pin',
+      html: '<span></span>',
+      iconSize: [30, 38],
+      iconAnchor: [15, 36]
+    });
+  }
+
+  if (mapEl && window.L) {
+    try {
+      map = L.map(mapEl, { scrollWheelZoom: false }).setView([35.6892, 51.3890], 12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(map);
+      map.on('click', function (e) { setLocation(e.latlng); });
+    } catch (e) {
+      map = null;
+      mapEl.innerHTML = '<div class="map-fallback">نقشه بارگذاری نشد. لطفاً اتصال اینترنت را بررسی کنید.</div>';
+    }
+  } else if (mapEl) {
+    mapEl.innerHTML = '<div class="map-fallback">نقشه بارگذاری نشد. لطفاً اتصال اینترنت را بررسی کنید.</div>';
+  }
+
+  /* ---------- Order form & printable invoice ---------- */
+  var form = document.getElementById('order-form');
+  var formMsg = document.getElementById('form-msg');
+  var fieldIds = ['first-name', 'last-name', 'mobile', 'address'];
+
+  function showErr(id, msg) {
+    var input = document.getElementById(id);
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    document.getElementById('err-' + id).textContent = msg;
+  }
+  function clearErr(id) {
+    var input = document.getElementById(id);
+    input.classList.remove('invalid');
+    input.removeAttribute('aria-invalid');
+    document.getElementById('err-' + id).textContent = '';
+  }
+  fieldIds.forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () { clearErr(id); });
+  });
+
+  function buildInvoice(firstName, lastName, mobile, address) {
+    var now = new Date();
+    var dateStr = weekdayFmt.format(now) + ' ' + dayMonthFmt.format(now) + ' ' + yearFmt.format(now);
+    var timeStr = timeFmt.format(now);
+    var invoiceNo = 'AR-' + String(now.getTime()).slice(-6);
+
+    var rows = cart.map(function (it, i) {
+      return '<tr>' +
+        '<td>' + faNum(i + 1) + '</td>' +
+        '<td>' + esc(it.name) + '</td>' +
+        '<td>' + faNum(it.qty) + '</td>' +
+        '<td class="col-unit">' + formatPrice(it.price) + '</td>' +
+        '<td>' + formatPrice(it.price * it.qty) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var locRow = '';
+    if (selected) {
+      var lat = selected.lat.toFixed(5);
+      var lng = selected.lng.toFixed(5);
+      locRow = '<div><strong>موقعیت روی نقشه:</strong> ' + lat + ' ، ' + lng +
+        ' — <a href="https://www.openstreetmap.org/?mlat=' + lat + '&amp;mlon=' + lng + '#map=16/' + lat + '/' + lng + '" target="_blank" rel="noopener">مشاهده روی نقشه</a></div>';
+    }
+
+    invoiceEl.innerHTML =
+      '<div class="invoice-head">' +
+        '<div>' +
+          '<h2>فاکتور فروش</h2>' +
+          '<div class="store">فروشگاه پوشاک آرمینا — تماس و واتساپ: ۰۹۳۸۸۳۲۸۰۰۶</div>' +
+        '</div>' +
+        '<div class="invoice-meta">' +
+          '<div>شماره فاکتور: <b dir="ltr">' + invoiceNo + '</b></div>' +
+          '<div>تاریخ: <b>' + dateStr + '</b></div>' +
+          '<div>ساعت: <b>' + timeStr + '</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="table-wrap">' +
+        '<table class="invoice-table">' +
+          '<thead><tr><th>ردیف</th><th>محصول</th><th>تعداد</th><th class="col-unit">قیمت واحد</th><th>جمع</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+          '<tfoot><tr><td colspan="3">جمع کل</td><td class="col-unit"></td><td>' + formatPrice(cartTotal()) + '</td></tr></tfoot>' +
+        '</table>' +
+      '</div>' +
+      '<div class="invoice-info">' +
+        '<div><strong>نام و نام خانوادگی:</strong> ' + esc(firstName + ' ' + lastName) + '</div>' +
+        '<div><strong>شماره موبایل:</strong> <span dir="ltr">' + esc(mobile) + '</span></div>' +
+        '<div><strong>آدرس:</strong> ' + esc(address) + '</div>' +
+        locRow +
+      '</div>' +
+      '<p class="invoice-note">از خرید شما سپاسگزاریم. برای هماهنگی ارسال و تحویل، از طریق واتساپ ۰۹۳۸۸۳۲۸۰۰۶ در تماس باشید.</p>';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    formMsg.textContent = '';
+    document.getElementById('err-location').textContent = '';
+    fieldIds.forEach(clearErr);
+
+    if (!cart.length) {
+      formMsg.textContent = 'سبد خرید خالی است. اول از بخش محصولات کالا اضافه کنید.';
+      return;
+    }
+
+    var firstName = document.getElementById('first-name').value.trim();
+    var lastName = document.getElementById('last-name').value.trim();
+    var mobile = toEnDigits(document.getElementById('mobile').value).replace(/[\s\-()]/g, '');
+    var address = document.getElementById('address').value.trim();
+    var firstInvalid = null;
+    var locMissing = false;
+
+    if (firstName.length < 2) {
+      showErr('first-name', firstName ? 'نام باید حداقل ۲ حرف باشد.' : 'نام را وارد کنید.');
+      firstInvalid = firstInvalid || 'first-name';
+    }
+    if (lastName.length < 2) {
+      showErr('last-name', lastName ? 'نام خانوادگی باید حداقل ۲ حرف باشد.' : 'نام خانوادگی را وارد کنید.');
+      firstInvalid = firstInvalid || 'last-name';
+    }
+    if (!mobile) {
+      showErr('mobile', 'شماره موبایل را وارد کنید.');
+      firstInvalid = firstInvalid || 'mobile';
+    } else if (!/^09\d{9}$/.test(mobile)) {
+      showErr('mobile', 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');
+      firstInvalid = firstInvalid || 'mobile';
+    }
+    if (address.length < 10) {
+      showErr('address', address ? 'آدرس باید کامل‌تر باشد (حداقل ۱۰ حرف).' : 'آدرس را وارد کنید.');
+      firstInvalid = firstInvalid || 'address';
+    }
+    if (map && !selected) {
+      document.getElementById('err-location').textContent = 'لطفاً محل تحویل را روی نقشه انتخاب کنید.';
+      locMissing = true;
+    }
+
+    if (firstInvalid) {
+      document.getElementById(firstInvalid).focus();
+      return;
+    }
+    if (locMissing) {
+      locText.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    buildInvoice(firstName, lastName, mobile, address);
+    invoiceSection.hidden = false;
+    invoiceSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.getElementById('print-invoice').addEventListener('click', function () {
+    window.print();
+  });
+  document.getElementById('edit-order').addEventListener('click', function () {
+    document.getElementById('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------- Init ---------- */
+  renderCart();
+})();
 </script>
 </body>
 </html>
